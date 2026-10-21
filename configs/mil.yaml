@@ -1,0 +1,19 @@
+# Tiled multiple-instance learning model (main contribution).
+inherit: base.yaml
+model:
+  name: tiled_mil
+  encoder: convnext_tiny
+  pretrained: true
+  grade_head: ce              # ce | coral
+  attn_dim: 256
+  dropout: 0.25
+  grad_checkpointing: true
+tiles:
+  size: 384                   # tile side in pixels, cut from the cached retina image
+  stride: 384                 # = size means no overlap; 288 gives 25% overlap
+  min_retina_fraction: 0.25   # drop tiles that are mostly black background
+  max_tiles: 16               # at most this many tiles per image (random subset during training)
+train:
+  batch_size: 2               # images per step; each image contributes up to max_tiles tiles
+  grad_accum: 8               # effective batch = 16 images
+  lr: 5.0e-5

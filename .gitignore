@@ -1,0 +1,43 @@
+# Data and images (never commit datasets)
+/data/
+/datasets/
+/cache/
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+!docs/diagrams/*.png
+*.zip
+*.zip.*
+*.7z
+
+# Model checkpoints (keep in S3)
+*.pth
+*.pt
+*.ckpt
+*.onnx
+/runs/
+outputs/*
+!outputs/.gitkeep
+models/*
+!models/.gitkeep
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Secrets
+.env
+kaggle.json
+*.pem
+credentials*
+
+# OS / tools
+.DS_Store
+.claude/
