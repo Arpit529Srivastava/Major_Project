@@ -1,0 +1,6 @@
+# Reproduction of the base-paper style model (Experiment 1 in the project record).
+inherit: base.yaml
+model: {name: dualres_convnext, pretrained: true, grade_head: coral, low_size: 224, high_size: 384}
+train:
+  batch_size: 16
+  coral_pos_weight: true      # Experiment 1 = true, Experiment 2 = false

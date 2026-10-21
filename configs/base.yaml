@@ -1,0 +1,35 @@
+# Shared settings. Other configs inherit from this file via "inherit: base.yaml".
+# Override anything from the command line, e.g. --set train.epochs=1 data.root=/mnt/data
+
+seed: 42
+output_dir: runs            # each run writes to runs/<run_name>/
+run_name: null              # default: <config name>_<timestamp>
+s3_uri: null                # e.g. s3://early-dr-data/runs ; checkpoints are synced here every epoch
+
+data:
+  root: data                          # folder that holds every dataset (see scripts/download_datasets.sh)
+  mmrdr_dir: MMRDR/MMRDR-CFP          # contains FP.csv and img/
+  cache_dir: cache                    # preprocessed (border-cropped, resized) images go here
+  split_dir: splits                   # frozen train/val/test CSV files
+  val_fraction: 0.1                   # taken from the official train set if MMRDR has one
+  retina_size: 1536                   # side length of the cropped retina stored in the cache
+  num_workers: 8
+
+lesions: [microaneurysm, hard_exudate, intraretinal_hemorrhage, vb_irma,
+          neovascularization, vitreous_hemorrhage, retinal_detachment]
+
+train:
+  epochs: 20
+  batch_size: 16
+  grad_accum: 1
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  amp: true
+  lr_factor: 0.5
+  lr_patience: 2
+  min_lr: 1.0e-6
+  early_stop_patience: 5
+  select_metric: g1_recall_macro_f1   # loss | macro_f1 | g1_recall | g1_recall_macro_f1 | qwk
+  lambda_lesion: 1.0
+  lesion_pos_weight_cap: 20.0
+  grade_class_weights: balanced       # balanced | none
