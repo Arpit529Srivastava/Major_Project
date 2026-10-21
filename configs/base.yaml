@@ -12,6 +12,7 @@ data:
   cache_dir: cache                    # preprocessed (border-cropped, resized) images go here
   split_dir: splits                   # frozen train/val/test CSV files
   val_fraction: 0.1                   # taken from the official train set if MMRDR has one
+  duplicate_max_distance: 4           # dHash bits; 0 to 4 = same eye (checked by eye), 5+ = different eyes
   retina_size: 1536                   # side length of the cropped retina stored in the cache
   num_workers: 8
 

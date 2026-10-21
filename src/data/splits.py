@@ -72,7 +72,10 @@ def make_splits(cfg, check_duplicates=True):
     if check_duplicates:
         paths = split["cache_path"] if "cache_path" in split and split["cache_path"].map(os.path.exists).all() \
             else split["path"]
-        pairs = near_duplicate_pairs(paths, workers=d["num_workers"])
+        # 4 bits of 256 was chosen by visual inspection on MMRDR: pairs at distance 0 to 4 were the
+        # same eye; pairs at 5 or more were different eyes that merely look alike.
+        pairs = near_duplicate_pairs(paths, max_distance=d.get("duplicate_max_distance", 4),
+                                     workers=d["num_workers"])
         drop = set()
         for i, j, dist in pairs:
             si, sj = split.at[i, "split"], split.at[j, "split"]

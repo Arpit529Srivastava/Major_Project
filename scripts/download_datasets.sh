@@ -14,6 +14,8 @@ DATA_ROOT="${DATA_ROOT:-data}"
 mkdir -p "$DATA_ROOT"
 DATA_ROOT="$(cd "$DATA_ROOT" && pwd)"
 WANTED="${*:-mmrdr aptos ddr idrid messidor2}"
+# The copy used in the Kaggle notebooks (asthem014) is not public; this public mirror has the same split archive.
+MMRDR_KAGGLE="${MMRDR_KAGGLE:-noorabdullah02/mmrdr-dataset}"
 FAILED=()
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "Missing tool: $1 ($2)"; return 1; }; }
@@ -22,12 +24,12 @@ step() { echo; echo "=== $1 ==="; }
 
 # ---------------------------------------------------------------- MMRDR (main training data)
 if want mmrdr; then
-  step "MMRDR (Kaggle: asthem014/mmrdr-dr-detection), CFP part only"
+  step "MMRDR (Kaggle: $MMRDR_KAGGLE), CFP part only"
   if [ -f "$DATA_ROOT/MMRDR/MMRDR-CFP/FP.csv" ]; then
     echo "Already present."
   elif need kaggle "pip install kaggle" && need 7z "sudo apt install p7zip-full / brew install p7zip"; then
     RAW="$DATA_ROOT/raw/mmrdr"; mkdir -p "$RAW"
-    kaggle datasets download -d asthem014/mmrdr-dr-detection -p "$RAW" --unzip \
+    kaggle datasets download -d "$MMRDR_KAGGLE" -p "$RAW" --unzip \
       && first=$(ls "$RAW"/MMRDR.zip.001 2>/dev/null || find "$RAW" -name "*.zip.001" | head -1) \
       && [ -n "$first" ] \
       && 7z x "$first" "MMRDR-CFP/*" -o"$DATA_ROOT/MMRDR" -y >/dev/null \
