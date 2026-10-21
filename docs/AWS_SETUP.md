@@ -3,15 +3,25 @@
 Goal: one GPU machine (EC2 `g5.xlarge`, NVIDIA A10G 24 GB) that trains the models, with data and
 checkpoints kept in S3. Steps marked **(costs money)** create billable resources.
 
-## 0. Log the AWS CLI in (on your laptop)
+## 0. IAM user and CLI login (done on 21 Oct 2026)
 
-Credentials are personal: type them yourself, never paste them into code, chat or GitHub.
+Never use the root account for project work. Credentials are personal: type them yourself,
+never paste them into code, chat or GitHub.
+
+1. As root, once: `bash scripts/aws_iam_setup.sh` creates the `early-dr-team` group, the
+   `early-dr-arpit` user and the `early-dr-ec2` instance role (all free).
+2. In IAM (not IAM Identity Center): Users > early-dr-arpit > Security credentials > create an
+   access key for the CLI; enable console access and MFA if you want console sign-in.
+3. On the laptop:
 
 ```bash
-aws configure          # IAM user access key, or: aws configure sso
-aws configure set region ap-south-1    # Mumbai; pick one region and use it everywhere
-aws sts get-caller-identity            # confirms which account you are in
+aws configure --profile early-dr                       # key, secret, region ap-south-1, json
+echo 'export AWS_PROFILE=early-dr' >> ~/.zshrc
+echo 'export AWS_PAGER=""' >> ~/.zshrc && source ~/.zshrc
+aws sts get-caller-identity                            # Arn must end in user/early-dr-arpit
 ```
+
+Teammates: as root, run `bash scripts/aws_iam_setup.sh early-dr-<name>` to add a user to the same group.
 
 ## 1. Check that g5 exists in your region and what your GPU quota is (free, read-only)
 
@@ -23,9 +33,16 @@ aws service-quotas list-service-quotas --service-code ec2 \
 ```
 
 `g5.xlarge` needs **4 vCPUs** of the "Running On-Demand G and VT instances" quota (8 for
-`g5.2xlarge`). New accounts often have 0. If so, request more in the console:
-Service Quotas > Amazon EC2 > "Running On-Demand G and VT instances" and
-"All G and VT Spot Instance Requests" > Request increase to 8. Approval can take 1 to 2 days.
+`g5.2xlarge`). New accounts often have 0. Request more (free; approval can take 1 to 2 days):
+
+```bash
+aws service-quotas request-service-quota-increase --service-code ec2 --quota-code L-DB2E81BA --desired-value 8
+aws service-quotas request-service-quota-increase --service-code ec2 --quota-code L-3819A6DF --desired-value 8
+aws service-quotas list-requested-service-quota-change-history --service-code ec2 \
+  --query "RequestedQuotas[].[QuotaName,DesiredValue,Status]" --output table
+```
+
+Status on 21 Oct 2026: both requested (8 vCPUs, ap-south-1), PENDING.
 
 ## 2. Budget alert (free)
 
@@ -37,11 +54,10 @@ Billing console > Budgets > Create budget > Monthly cost budget, with an email a
 aws s3 mb s3://early-dr-<your-name>           # bucket names are global; pick a unique one
 ```
 
-## 4. IAM role for the instance (free)
+## 4. IAM role for the instance (free, already created by aws_iam_setup.sh)
 
-Console > IAM > Roles > Create role > AWS service: EC2 > attach a policy that allows
-`s3:ListBucket`, `s3:GetObject`, `s3:PutObject` on your bucket only. Name it `early-dr-ec2`.
-The instance then reaches S3 without any keys stored on it.
+`early-dr-ec2` lets the instance read and write `early-dr-*` buckets and use Session Manager,
+so no keys are stored on the instance. Bucket names must start with `early-dr-`.
 
 ## 5. Launch the GPU instance **(costs money: billed per second while running)**
 
