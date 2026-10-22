@@ -1,0 +1,50 @@
+seed: 42
+output_dir: runs
+run_name: tiled_mil
+s3_uri: s3://early-dr-arpit-data/runs
+data:
+  root: /home/ubuntu/data
+  mmrdr_dir: MMRDR/MMRDR-CFP
+  cache_dir: /home/ubuntu/cache
+  split_dir: splits
+  val_fraction: 0.1
+  duplicate_max_distance: 4
+  retina_size: 1536
+  num_workers: 4
+lesions:
+- microaneurysm
+- hard_exudate
+- intraretinal_hemorrhage
+- vb_irma
+- neovascularization
+- vitreous_hemorrhage
+- retinal_detachment
+train:
+  epochs: 20
+  batch_size: 8
+  grad_accum: 2
+  lr: 5.0e-05
+  weight_decay: 0.0001
+  amp: true
+  lr_factor: 0.5
+  lr_patience: 2
+  min_lr: 1.0e-06
+  early_stop_patience: 5
+  select_metric: g1_recall_macro_f1
+  lambda_lesion: 1.0
+  lesion_pos_weight_cap: 20.0
+  grade_class_weights: balanced
+config_name: mil
+model:
+  name: tiled_mil
+  encoder: convnext_tiny
+  pretrained: true
+  grade_head: ce
+  attn_dim: 256
+  dropout: 0.25
+  grad_checkpointing: false
+tiles:
+  size: 384
+  stride: 384
+  min_retina_fraction: 0.25
+  max_tiles: 16
