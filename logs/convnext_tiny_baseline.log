@@ -1,0 +1,65 @@
+Run folder: runs/convnext_tiny_baseline | device: cuda
+Train 7742 images, val 1082 images
+Parameters: 27,829,356
+    step 50/242  loss 2.1343  (21.2s)
+    step 100/242  loss 1.8171  (37.6s)
+    step 150/242  loss 1.6691  (55.0s)
+    step 200/242  loss 1.5586  (71.6s)
+Epoch 01/20 | train 1.4975 | val 1.2797 | macroF1 0.6205 | G1 recall 0.3769 | QWK 0.8615 | lesion AUC 0.9611 | lr 1.0e-04 | 1.7 min | BEST
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 1.1232  (17.9s)
+    step 100/242  loss 1.1218  (34.1s)
+    step 150/242  loss 1.1230  (51.4s)
+    step 200/242  loss 1.1100  (68.1s)
+Epoch 02/20 | train 1.1038 | val 1.0825 | macroF1 0.6501 | G1 recall 0.7462 | QWK 0.8697 | lesion AUC 0.9698 | lr 1.0e-04 | 1.6 min | BEST
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 0.9479  (17.5s)
+    step 100/242  loss 0.9526  (34.3s)
+    step 150/242  loss 0.9362  (51.4s)
+    step 200/242  loss 0.9442  (68.5s)
+Epoch 03/20 | train 0.9562 | val 0.9822 | macroF1 0.6958 | G1 recall 0.6231 | QWK 0.9049 | lesion AUC 0.9739 | lr 1.0e-04 | 1.6 min
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 0.8061  (17.7s)
+    step 100/242  loss 0.8426  (34.1s)
+    step 150/242  loss 0.8333  (51.3s)
+    step 200/242  loss 0.8326  (68.1s)
+Epoch 04/20 | train 0.8442 | val 1.0361 | macroF1 0.6891 | G1 recall 0.7000 | QWK 0.8978 | lesion AUC 0.9734 | lr 1.0e-04 | 1.6 min
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 0.7326  (17.9s)
+    step 100/242  loss 0.7211  (34.4s)
+    step 150/242  loss 0.7268  (51.8s)
+    step 200/242  loss 0.7348  (68.1s)
+Epoch 05/20 | train 0.7283 | val 1.1078 | macroF1 0.7311 | G1 recall 0.5154 | QWK 0.9109 | lesion AUC 0.9733 | lr 5.0e-05 | 1.6 min
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 0.6013  (17.9s)
+    step 100/242  loss 0.5834  (34.4s)
+    step 150/242  loss 0.5935  (51.8s)
+    step 200/242  loss 0.5803  (68.5s)
+Epoch 06/20 | train 0.5773 | val 1.0169 | macroF1 0.7307 | G1 recall 0.6385 | QWK 0.9201 | lesion AUC 0.9758 | lr 5.0e-05 | 1.6 min
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+    step 50/242  loss 0.4768  (17.8s)
+    step 100/242  loss 0.4860  (34.4s)
+    step 150/242  loss 0.4934  (51.6s)
+    step 200/242  loss 0.4986  (68.0s)
+Epoch 07/20 | train 0.4968 | val 1.2173 | macroF1 0.7234 | G1 recall 0.6231 | QWK 0.9055 | lesion AUC 0.9756 | lr 5.0e-05 | 1.6 min
+[s3] synced to s3://early-dr-arpit-data/runs/convnext_tiny_baseline
+Early stopping: 5 epochs without improvement.
+Done. Best validation g1_recall_macro_f1 = 0.6981. Checkpoint: runs/convnext_tiny_baseline/best.pth
+mmrdr_val | n=1082 | acc 0.7079 | bal acc 0.6762 | macro-F1 0.6501 | QWK 0.8697 | G1 recall 0.7462 | referable sens 0.6988 spec 0.9697
+Per-grade recall: {0: 0.7857, 1: 0.7462, 2: 0.4278, 3: 0.6984, 4: 0.7231}
+Confusion matrix:
+ [[495 132   3   0   0]
+ [ 13  97  19   1   0]
+ [  4  84  83  22   1]
+ [  0   5   9  44   5]
+ [  0   4   3  11  47]]
+Saved to runs/convnext_tiny_baseline/eval_mmrdr_val
+mmrdr_test | n=2225 | acc 0.7213 | bal acc 0.6905 | macro-F1 0.6534 | QWK 0.8660 | G1 recall 0.7876 | referable sens 0.6827 spec 0.9772
+Per-grade recall: {0: 0.8027, 1: 0.7876, 2: 0.4205, 3: 0.77, 4: 0.6716}
+Confusion matrix:
+ [[1062  257    3    0    1]
+ [  23  204   30    2    0]
+ [  11  181  172   43    2]
+ [   0    3   16   77    4]
+ [   1    8   11   24   90]]
+Saved to runs/convnext_tiny_baseline/eval_mmrdr_test

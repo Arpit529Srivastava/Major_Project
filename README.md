@@ -66,6 +66,16 @@ splits/       frozen train/val/test CSVs (created by src.data.splits)
 
 ## Status
 
-- Done: data investigation, EDA, three baselines and the dual-resolution model (Kaggle notebooks);
-  this training code, tested end to end on synthetic data.
-- Next: AWS setup, dataset download, frozen splits, re-run baselines, then the tiled MIL experiments.
+First training round (22 Oct 2026, AWS g6e.xlarge, frozen MMRDR split, test = 2,225 images):
+
+| Test metric | ConvNeXt-Tiny baseline (224 px) | Tiled MIL (proposed) |
+|---|---|---|
+| Accuracy | 0.721 | **0.830** |
+| Macro-F1 | 0.653 | **0.743** |
+| QWK | 0.866 | **0.906** |
+| Grade 1 recall | **0.788** | 0.707 |
+| Grade 1 precision | 0.312 | **0.477** |
+| Microaneurysm AUC | 0.968 | **0.984** |
+
+Metrics, confusion matrices, predictions and training history are in `results/`; checkpoints are in S3.
+Next: fix the checkpoint-selection rule, retrain the other baselines, external tests, mask-scored heatmaps, web app.

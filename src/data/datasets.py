@@ -80,7 +80,10 @@ class ResizeDataset(_Base):
 
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
-        img = self._image(row).resize((self.size, self.size), Image.BICUBIC)
+        # Shrink before augmenting: same result at the final size, far less CPU per image.
+        img = load_retina(row, self.retina_size).resize((self.size, self.size), Image.BICUBIC)
+        if self.train:
+            img = augment(img)
         return {"x": to_tensor(img), **self._labels(row)}
 
 
