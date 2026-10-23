@@ -41,3 +41,9 @@ credentials*
 # OS / tools
 .DS_Store
 .claude/
+
+# Offline demo pack and demo outputs
+demo_pack/
+demo_out/
+.demo_instance
+demo_out_cloud/
