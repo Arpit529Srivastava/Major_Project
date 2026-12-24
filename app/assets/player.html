@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--ink:#060A11;--deck:#0C121D;--deck2:#111A29;--rule:#1B2638;--rule2:#24324A;--bone:#DCE5F0;--dim:#8393AB;--faint:#56647C;--amber:#F2B04A;--bad:#F08C84;
+--sans:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,Roboto,sans-serif;--serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:transparent;color:var(--bone);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+#prog{height:3px;background:var(--rule);border-radius:2px;overflow:hidden;margin:2px 0 18px}#prog i{display:block;height:100%;width:0;background:var(--amber);transition:width .6s ease;box-shadow:0 0 12px var(--amber)}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+#stage{position:relative;aspect-ratio:1;background:#02050a;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--rule2),0 0 70px rgba(242,140,60,.13)}
+#stage img,#stage svg{position:absolute;display:block}
+#orig{inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .8s}
+#crop{inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
+#heat{inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;mix-blend-mode:normal}
+#ov{inset:0;width:100%;height:100%}
+#cropbox{position:absolute;border:2px solid var(--amber);box-shadow:0 0 0 999px rgba(2,5,10,.8);transition:all 1.2s cubic-bezier(.65,0,.25,1);opacity:0;pointer-events:none}
+.gl{stroke:rgba(220,229,240,.75);stroke-width:.28;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .9s ease}
+.gl.on{stroke-dashoffset:0}
+.tile{fill:rgba(242,176,74,0);stroke:rgba(220,229,240,.0);stroke-width:.3;transition:fill .5s,stroke .5s}
+.tile.kept{stroke:rgba(220,229,240,.8)}.tile.lit{stroke:rgba(242,176,74,.5)}
+.skip{fill:rgba(2,5,10,0);transition:fill .7s}.skip.on{fill:rgba(2,5,10,.66)}
+.tl{font:600 3.1px var(--mono);fill:#1b1204;text-anchor:middle;opacity:0;transition:opacity .4s}.tl.on{opacity:1}
+.tlbg{fill:var(--amber);opacity:0;transition:opacity .4s}.tlbg.on{opacity:.95}
+.ribbon{position:absolute;left:0;top:0;z-index:5;font:600 11px var(--mono);padding:6px 12px 6px 10px;color:#241705;border-bottom-right-radius:10px;opacity:0;transition:opacity .4s;
+background:repeating-linear-gradient(135deg,#F2B04A 0 9px,#d69a3c 9px 18px)}.ribbon.on{opacity:1}
+#scan{position:absolute;left:0;right:0;height:22%;top:-22%;background:linear-gradient(180deg,transparent,rgba(242,176,74,.28),transparent);opacity:0;pointer-events:none}
+#scan.go{opacity:1;animation:scan 1.6s ease-in-out}@keyframes scan{from{top:-22%}to{top:100%}}
+.tools{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;min-height:30px;opacity:0;transition:opacity .5s}.tools.on{opacity:1}
+.tools label{font-size:13px;color:var(--dim);display:flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--amber);width:170px}
+.ck{accent-color:var(--amber)}
+ol#steps{list-style:none;margin:0;padding:0}
+#steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;padding:9px 0;color:var(--faint);transition:color .3s}
+#steps li .n{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule2);display:grid;place-items:center;font:600 12px var(--mono);transition:all .3s}
+#steps li .t{font-size:15px}
+#steps li.act{color:var(--bone)}#steps li.act .n{border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px rgba(242,176,74,.45)}
+#steps li.done{color:var(--dim)}#steps li.done .n{background:var(--amber);border-color:var(--amber);color:#1b1204}
+#steps li.fail{color:var(--bad)}#steps li.fail .n{border-color:var(--bad);color:var(--bad)}
+#cap{margin:6px 0 4px;font-family:var(--serif);font-size:21px;line-height:1.3;min-height:56px;color:var(--bone)}
+#cap small{display:block;font:13px var(--sans);color:var(--dim);margin-top:6px}
+#checks{display:grid;gap:4px;margin:6px 0 6px}
+.ck1{font-size:13px;display:grid;grid-template-columns:26px 112px 1fr;gap:8px;color:var(--dim);opacity:0;transform:translateX(-6px);transition:all .35s}.ck1.on{opacity:1;transform:none}
+.ck1 b{font-family:var(--mono)}.ck1.pass b{color:var(--amber)}.ck1.warn b{color:#E6B96A}.ck1.fail b{color:var(--bad)}
+#comb{display:none;margin:8px 0}#comb.on{display:block}
+#seg{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--rule);gap:2px}
+#seg i{display:block;height:100%;background:var(--amber);transform:scaleY(0);transform-origin:bottom;transition:transform .5s}#seg i.on{transform:none}
+#heads{display:flex;gap:10px;margin-top:10px;opacity:0;transition:opacity .6s}#heads.on{opacity:1}
+#heads span{font-size:12.5px;border:1px solid var(--rule2);border-radius:999px;padding:5px 12px;color:var(--dim)}
+#res{display:none;margin-top:6px}#res.on{display:block;animation:rise .7s ease both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gtop{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.gnum{font:500 64px/1 var(--mono);letter-spacing:-.03em}.gname{font:500 30px var(--serif)}.gp{font:13px var(--mono);color:var(--dim)}
+.badge{display:inline-block;font:600 11px var(--mono);color:#241705;padding:4px 10px;border-radius:6px;background:repeating-linear-gradient(135deg,#F2B04A 0 9px,#d69a3c 9px 18px);margin-bottom:10px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 4px;align-items:end;height:92px}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;gap:4px}
+.col .bar{width:100%;border-radius:5px 5px 2px 2px;min-height:4px;transition:height 1s cubic-bezier(.2,.7,.2,1)}
+.col .pc{font:11px var(--mono);color:var(--dim)}.col.top .pc{color:var(--bone);font-weight:700}
+.col.top .bar{box-shadow:0 0 0 2px var(--bone)}
+.labels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:12px;color:var(--dim);text-align:center}.labels .top{color:var(--bone);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.chip{font-size:13px;border:1px solid var(--rule2);border-radius:999px;padding:6px 12px;color:var(--faint);display:flex;gap:8px;align-items:baseline}
+.chip em{font:normal 12px var(--mono)}.chip.hit{color:var(--bone);border-color:var(--amber);background:rgba(242,176,74,.1)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.5;margin:8px 0 0}
+.ctl{display:flex;gap:10px;margin-top:14px}
+button{font:500 13px var(--sans);color:var(--bone);background:transparent;border:1px solid var(--rule2);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--amber);color:var(--amber)}button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.fast *{transition-duration:0s!important;animation-duration:0s!important}
+.errbox{border-left:3px solid var(--bad);padding:10px 14px;background:rgba(240,140,132,.07);border-radius:0 8px 8px 0;font-size:14px;line-height:1.5;margin-top:8px;display:none}.errbox.on{display:block}
+</style></head><body><div id="app">
+<div id="prog"><i></i></div>
+<div class="grid"><div>
+ <div id="stage"><img id="orig" alt="Uploaded photo"><div id="cropbox"></div><img id="crop" alt="Cropped retina"><img id="heat" alt="Attention heatmap">
+  <svg id="ov" viewBox="0 0 100 100" preserveAspectRatio="none"><g id="skips"></g><g id="lines"></g><g id="tiles"></g><g id="labels"></g></svg>
+  <div id="scan"></div><div class="ribbon" id="rib"></div></div>
+ <div class="tools" id="tools"><label>Heatmap <input type="range" id="blend" min="0" max="100" value="70" aria-label="Heatmap blend"></label>
+  <label><input class="ck" type="checkbox" id="tg" checked> Tile grid</label><label><input class="ck" type="checkbox" id="tv" checked> Tile scores</label></div>
+</div><div>
+ <ol id="steps"></ol>
+ <div id="cap"></div><div id="checks"></div>
+ <div class="errbox" id="err"></div>
+ <div id="comb"><div id="seg"></div><div id="heads"><span>Grade 0 to 4</span><span>7 lesion scores</span><span>Heatmap</span></div></div>
+ <div id="res"></div>
+ <div class="ctl"><button id="replay">Replay</button><button id="skipb">Skip to result</button></div>
+</div></div></div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const STEPS = ["Check it is a retina photo","Crop the black border","Cut into tiles","Look at each tile","Combine the evidence","Result"];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let runId=0, fast=false; const pending=new Set();
+const sleep = ms => new Promise(res=>{ if(fast) return res(); const t=setTimeout(()=>{pending.delete(res);res()},ms); pending.add(res); });
+function flush(){ pending.forEach(r=>r()); pending.clear(); }
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function size(){ try{ window.frameElement.style.height=(document.getElementById('app').offsetHeight+16)+'px'; }catch(e){} }
+addEventListener('resize',size);
+
+function setCap(t,sub){ $('cap').innerHTML=t+(sub?'<small>'+sub+'</small>':''); size(); }
+function stepsUI(active,failed){
+  const ol=$('steps'); ol.innerHTML='';
+  STEPS.forEach((s,i)=>{ const li=document.createElement('li');
+    li.className = failed===i?'fail':(i<active?'done':(i===active?'act':''));
+    li.innerHTML='<span class="n">'+(failed===i?'!':(i<active?'&#10003;':(i+1)))+'</span><span class="t">'+s+'</span>'; ol.appendChild(li); });
+  $('prog').firstElementChild.style.width=(failed!=null?(failed/6*100):(Math.min(active,6)/6*100))+'%';
+}
+function fitRect(){ // where the original photo sits inside the square stage (object-fit: contain), in %
+  const a=D.origW/D.origH; if(a>=1){const h=100/a;return{x:0,y:(100-h)/2,w:100,h:h};}
+  const w=100*a;return{x:(100-w)/2,y:0,w:w,h:100};
+}
+function reset(){
+  $('orig').src=D.orig; $('crop').src=D.crop; $('heat').src=D.heat;
+  $('orig').style.opacity=1; $('crop').style.opacity=0; $('heat').style.opacity=0;
+  const cb=$('cropbox'); cb.style.transition='none'; cb.style.opacity=0; cb.style.left=cb.style.top='0%'; cb.style.width=cb.style.height='100%';
+  ['skips','lines','tiles','labels'].forEach(i=>$(i).innerHTML='');
+  $('checks').innerHTML=''; $('checks').style.display=''; $('err').className='errbox'; $('comb').className=''; $('heads').className=''; $('seg').innerHTML='';
+  $('res').className=''; $('res').innerHTML=''; $('tools').className='tools'; $('rib').className='ribbon'; $('scan').className='';
+  $('skipb').style.display=''; 
+}
+function buildOverlay(){
+  const T=D.tiles; const g=$('lines');
+  [25,50,75].forEach(v=>{ el('path',{d:'M'+v+' 0V100',class:'gl'},g); el('path',{d:'M0 '+v+'H100',class:'gl'},g); });
+  const s=T.length?T[0].s*100:25, n=Math.round(100/s);
+  const kept=new Set(T.map(t=>Math.round(t.x*100/s)+','+Math.round(t.y*100/s)));
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++) if(!kept.has(i+','+j)) el('rect',{x:i*s,y:j*s,width:s,height:s,class:'skip'},$('skips'));
+  D._tel=T.map((t,k)=>{ const r=el('rect',{x:t.x*100+.15,y:t.y*100+.15,width:t.s*100-.3,height:t.s*100-.3,class:'tile'},$('tiles'));
+    const bg=el('rect',{x:t.x*100+t.s*50-6,y:t.y*100+t.s*50-2.6,width:12,height:5.2,rx:1.2,class:'tlbg'},$('labels'));
+    const tx=el('text',{x:t.x*100+t.s*50,y:t.y*100+t.s*50+1.15,class:'tl'},$('labels')); tx.textContent=Math.round(D.weights[k]*100)+'%';
+    return {r,bg,tx}; });
+}
+async function play(){
+  const my=++runId; reset(); buildOverlay(); fast=reduce; document.body.classList.toggle('fast',fast);
+  const chk=()=>{ if(my!==runId) throw 'cancel'; };
+  try{
+  // 1 check
+  stepsUI(0); setCap('Checking that this is a retina photo','Looking for a round field of view, a dark border and the red-orange tone of a retina.');
+  await sleep(500); chk();
+  for(const c of D.checks){ const d=document.createElement('div'); d.className='ck1 '+c.status; d.innerHTML='<b>'+({pass:'OK',warn:'!',fail:'X'})[c.status]+'</b><span>'+c.name+'</span><span>'+c.detail+'</span>'; $('checks').appendChild(d); size(); await sleep(60); d.classList.add('on'); await sleep(380); chk(); }
+  if(!D.valid){ stepsUI(0,0); setCap('This does not look like a retina photo','Nothing was analysed.'); const e=$('err'); e.innerHTML='<b>Rejected:</b> '+D.reason+'<br>Upload an unedited colour fundus photograph with the dark border still around it. This is a simple heuristic, so a genuine photo can occasionally be rejected.'; e.className='errbox on'; $('skipb').style.display='none'; size(); return; }
+  await sleep(500); chk();
+  // 2 crop
+  $('checks').style.display='none'; stepsUI(1); setCap('Cropping the black border','So every pixel the model reads is retina.');
+  const f=fitRect(), cb=$('cropbox'); cb.style.left=f.x+'%'; cb.style.top=f.y+'%'; cb.style.width=f.w+'%'; cb.style.height=f.h+'%'; cb.style.opacity=1; await sleep(250); chk();
+  cb.style.transition=''; void cb.offsetWidth;
+  cb.style.left=(f.x+D.bbox[0]*f.w)+'%'; cb.style.top=(f.y+D.bbox[1]*f.h)+'%'; cb.style.width=((D.bbox[2]-D.bbox[0])*f.w)+'%'; cb.style.height=((D.bbox[3]-D.bbox[1])*f.h)+'%';
+  await sleep(1500); chk();
+  $('crop').style.opacity=1; $('orig').style.opacity=0; cb.style.opacity=0; await sleep(1000); chk();
+  // 3 tiles
+  stepsUI(2); setCap('Cutting into tiles','Up to 16 tiles of 384 px keep every microaneurysm at full detail. Mostly-black tiles are skipped.');
+  document.querySelectorAll('.gl').forEach((p,i)=>setTimeout(()=>p.classList.add('on'),fast?0:i*120)); await sleep(1000); chk();
+  document.querySelectorAll('.skip').forEach(r=>r.classList.add('on'));
+  for(const t of D._tel){ t.r.classList.add('kept'); await sleep(90); chk(); }
+  const skipped=document.querySelectorAll('.skip').length;
+  setCap(D.tiles.length+' tiles kept, '+skipped+' skipped','The model reads each kept tile separately, at the photo\'s original sharpness.'); await sleep(1300); chk();
+  // 4 look
+  stepsUI(3); $('rib').textContent=D.ribText; if(D.sample) $('rib').classList.add('on');
+  const mx=Math.max(...D.weights);
+  $('scan').className='go';
+  for(let k=0;k<D.tiles.length;k++){ const t=D._tel[k], w=D.weights[k];
+    setCap((D.sample?'Sample: ':'')+'Looking at tile '+(k+1)+' of '+D.tiles.length, 'A shared ConvNeXt-Tiny encoder reads this tile. Its attention score is <b style="color:var(--amber);font-family:var(--mono)">'+(w*100).toFixed(1)+'%</b>.');
+    t.r.classList.add('lit'); t.r.style.fill='rgba(242,176,74,'+(0.12+0.6*w/mx).toFixed(2)+')'; t.bg.classList.add('on'); t.tx.classList.add('on'); await sleep(430); chk(); }
+  // 5 combine
+  stepsUI(4); setCap((D.sample?'Sample: ':'')+'Combining the evidence','Tiles with higher attention count for more. The weighted sum feeds the grade and lesion heads.');
+  $('comb').className='on'; const seg=$('seg');
+  D.weights.forEach((w,k)=>{ const i=document.createElement('i'); i.style.flex=w; i.style.opacity=.35+.65*w/mx; seg.appendChild(i); });
+  await sleep(200); [...seg.children].forEach((i,k)=>setTimeout(()=>i.classList.add('on'),fast?0:k*70)); await sleep(1100+D.tiles.length*40); chk();
+  $('heat').style.opacity=($('blend').value/100)*.9; D._tel.forEach(t=>{t.r.style.fill='rgba(242,176,74,0)';}); $('heads').className='on'; await sleep(1600); chk();
+  // 6 result
+  stepsUI(6); showResult(); $('skipb').style.display='none';
+  }catch(e){ if(e!=='cancel') console.error(e); }
+}
+function showResult(){
+  const g=D.grade, top=g.indexOf(Math.max(...g));
+  setCap(D.sample?'Sample result':'Result', D.sample?'Placeholder numbers, not a prediction about this photo.':'Model output for this photo.');
+  const bars=g.map((p,i)=>'<div class="col '+(i===top?'top':'')+'"><span class="pc">'+Math.round(p*100)+'%</span><div class="bar" data-h="'+Math.max(4,p*70)+'" style="height:4px;background:'+D.colors[i]+'"></div></div>').join('');
+  const labs=D.gradeShort.map((n,i)=>'<span class="'+(i===top?'top':'')+'">'+n+'</span>').join('');
+  const chips=D.lesions.map((n,i)=>{const p=D.lesion[i];return '<span class="chip '+(p>=.5?'hit':'')+'">'+n+' <em>'+Math.round(p*100)+'%</em></span>';}).join('');
+  $('res').innerHTML=(D.sample?'<span class="badge">SAMPLE OUTPUT &middot; not a prediction</span>':'')+
+   '<div class="gtop"><span class="gnum" style="color:'+D.colors[top]+'">'+top+'</span><span class="gname">'+D.gradeNames[top]+'</span><span class="gp">'+(g[top]*100).toFixed(1)+'% of the grade probability</span></div>'+
+   '<div class="scale">'+bars+'</div><div class="labels">'+labs+'</div><div class="chips">'+chips+'</div>'+
+   '<p class="note">Lesions in amber scored 50% or more. '+(D.sample?'Demo mode: no trained checkpoint is loaded, so every score here is scripted. ':'')+'Research prototype, not a medical device and not for clinical use.</p>';
+  $('res').className='on'; $('tools').className='tools on'; $('comb').className='';
+  setTimeout(()=>document.querySelectorAll('.bar').forEach(b=>b.style.height=b.dataset.h+'px'),60);
+  // tile labels: only top 3 stay
+  const order=D.weights.map((w,i)=>[w,i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);
+  D._tel.forEach((t,k)=>{ const keep=order.includes(k); t.bg.classList.toggle('on',keep); t.tx.classList.toggle('on',keep); t.r.style.stroke=keep?'#F2B04A':''; });
+  size();
+}
+$('blend').addEventListener('input',e=>{ $('heat').style.opacity=(e.target.value/100)*.9; });
+$('tg').addEventListener('change',e=>{ $('lines').style.display=$('tiles').style.display=$('skips').style.display=e.target.checked?'':'none'; });
+$('tv').addEventListener('change',e=>{ $('labels').style.display=e.target.checked?'':'none'; });
+$('replay').onclick=()=>{ $('blend').value=70; $('tg').checked=$('tv').checked=true; ['lines','tiles','skips','labels'].forEach(i=>$(i).style.display=''); play(); };
+$('skipb').onclick=()=>{ fast=true; document.body.classList.add('fast'); flush(); };
+$('orig').addEventListener('load',size); $('crop').addEventListener('load',size);
+play();
+</script></body></html>

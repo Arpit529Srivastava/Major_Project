@@ -47,3 +47,9 @@ demo_pack/
 demo_out/
 .demo_instance
 demo_out_cloud/
+
+# dataset thumbnails shown in the web app (never commit datasets)
+web/public/dataset/
+
+# demo photos pulled from the dataset (never commit datasets)
+demo_photos/

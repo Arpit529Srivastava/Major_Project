@@ -1,0 +1,14 @@
+# Web app only (no torch needed to start; torch is imported lazily if a checkpoint exists).
+streamlit>=1.32,<2
+plotly>=5.18
+pandas
+numpy
+pillow
+# Only for live inference when runs/tiled_mil/best.pth exists (see requirements.txt):
+# torch>=2.2
+# torchvision>=0.17
+# pyyaml
+# API for the Next.js frontend (web/)
+fastapi
+uvicorn
+python-multipart
