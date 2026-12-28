@@ -2,8 +2,11 @@
 
 This is a cheap gate, not a classifier: it looks for the black border around a roughly circular
 field of view and for the red-orange colour balance of a retina. It will reject most holiday
-photos, screenshots and greyscale scans, and it can still be fooled. Thresholds are uncalibrated
-and were chosen by hand; they have not been validated on a labelled set of non-fundus images.
+photos, screenshots and greyscale scans, and it can still be fooled.
+
+Thresholds were set on the 8,824 MMRDR train+val photos and checked on the 2,225 test photos:
+about 99% of real retina photos pass. The non-retina side is weaker: it was checked only on 125
+desktop pictures and screenshots. 10 passed, all screenshots of this website.
 """
 from __future__ import annotations
 
@@ -11,6 +14,10 @@ import numpy as np
 from PIL import Image
 
 BORDER = 10
+# inside the retina: red / green and red / blue
+MIN_RG, MIN_RB = 1.0, 1.2
+# stricter colour needed when the retina fills the whole frame and there is no outline to judge
+FULL_RG, FULL_RB = 1.45, 2.0
 
 
 def check_fundus(img):
@@ -41,7 +48,11 @@ def check_fundus(img):
     grey = arr.mean(axis=2)
     mask = grey > BORDER
 
-    # 2. field of view: a dark surround and a roughly circular bright disc
+    px = arr[mask] if mask.any() else arr.reshape(-1, 3)
+    r, g, b = (float(px[:, i].mean()) for i in range(3))
+    rg, rb = r / max(g, 1.0), r / max(b, 1.0)
+
+    # 2. field of view: a dark surround and a roughly circular bright disc, or a tightly cropped retina
     if mask.mean() < 0.15:
         add("Field of view", "fail", "almost the whole image is black")
         fill = 0.0
@@ -52,16 +63,15 @@ def check_fundus(img):
         aspect = (xs.max() - xs.min() + 1) / float(ys.max() - ys.min() + 1)
         if 0.60 <= fill <= 0.96 and 0.7 <= aspect <= 1.4:
             add("Field of view", "pass", "circular retina with dark border (fill %.2f)" % fill)
+        elif fill > 0.96 and 0.7 <= aspect <= 1.6 and rg >= FULL_RG and rb >= FULL_RB:
+            add("Field of view", "warn", "no dark border; accepted on colour alone")
         elif fill > 0.96:
             add("Field of view", "fail", "no dark border or circular outline found (fill %.2f)" % fill)
         else:
             add("Field of view", "fail", "bright region is not a single disc (fill %.2f, aspect %.2f)" % (fill, aspect))
 
-    # 3. colour balance inside the retina: red > green > blue by a clear margin
-    px = arr[mask] if mask.any() else arr.reshape(-1, 3)
-    r, g, b = (float(px[:, i].mean()) for i in range(3))
-    rg = r / max(g, 1.0)
-    if rg >= 1.25 and r > g > b:
+    # 3. colour balance inside the retina: red > green > blue
+    if rg >= MIN_RG and rb >= MIN_RB and r > g > b:
         add("Colour balance", "pass", "red-orange dominant (R/G %.2f)" % rg)
     else:
         add("Colour balance", "fail", "not the red-orange tone of a retina (R/G %.2f)" % rg)

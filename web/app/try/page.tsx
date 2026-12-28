@@ -55,7 +55,8 @@ export default function Try() {
       {health?.demo && (
         <div className="demo-flag"><b>Demo mode.</b> No trained model is loaded on this machine. The photo check, crop and tile grid are real.
           The scores are scripted placeholders, always stamped <b>Sample output</b> (or <b>Demo preview</b> for the known demo photos).</div>)}
-      {demos.length > 0 && (
+      {health && !health.demo && <p className="demo-note">Predictions come from the trained tiled-MIL model running on this computer.</p>}
+      {health?.demo && demos.length > 0 && (
         <p className="demo-note">Demo photos in <span className="mono">demo_photos/</span> return scripted results for team walkthroughs.</p>)}
       <label className={`drop ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files?.[0] ?? null); }}>
@@ -99,7 +100,7 @@ export default function Try() {
                 </div>
               </div>))}
           </div>
-          <p className="small">Loading a photo here is the same as uploading it. Press Run analysis to start. Results for these photos are scripted and stamped as a demo preview.</p>
+          <p className="small">Loading a photo here is the same as uploading it. Press Run analysis to start. {health?.demo ? "Results for these photos are scripted and stamped as a demo preview." : "The trained model reads them like any other upload."}</p>
         </details>)}
       {error && <div className="err"><b>The analysis could not run.</b><br />{error}</div>}
       {payload && <Player key={runId} D={payload} onCancel={cancelRun} />}

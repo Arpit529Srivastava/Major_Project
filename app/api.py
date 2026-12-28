@@ -31,7 +31,7 @@ MAX_BYTES = 25 * 1024 * 1024
 @app.get("/api/health")
 def health():
     is_demo = not data.checkpoint_available()
-    return {"ok": True, "demo": is_demo, "demoPhotos": len(demo.entries()) if is_demo else 0, "scenarios": [
+    return {"ok": True, "demo": is_demo, "demoPhotos": len(demo.entries()), "scenarios": [
         {"key": s["key"], "title": s["title"].split(": ", 1)[1]} for s in samples.SAMPLES]}
 
 
@@ -76,9 +76,7 @@ def sample(scenario: str = Form("B")):
 
 @app.get("/api/demo-photos")
 def demo_photos():
-    """Known demo photos (a few per stage) for the Try it page. Empty when a real checkpoint is loaded."""
-    if data.checkpoint_available():
-        return []
+    """Known photos (a few per stage) for the Try it page. With a checkpoint loaded they run through the real model."""
     return [{**e, "thumb": "/api/demo-photos/%s?thumb=1" % e["file"], "url": "/api/demo-photos/%s" % e["file"]} for e in demo.listing(5)]
 
 
